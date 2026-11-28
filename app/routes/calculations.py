@@ -2,12 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.auth.dependencies import get_current_active_user
 from app.models.calculation import Calculation
 from app.schemas.calculation import (
     CalculationCreate,
     CalculationRead,
     CalculationUpdate
 )
+from app.schemas.user import UserResponse
 from app.operations.calculationfactory import calculate
 
 router = APIRouter(
@@ -17,14 +19,24 @@ router = APIRouter(
 
 
 @router.get("/", response_model=list[CalculationRead])
-def get_calculations(db: Session = Depends(get_db)):
-    return db.query(Calculation).all()
+def get_calculations(
+    db: Session = Depends(get_db),
+    current_user: UserResponse = Depends(get_current_active_user)
+):
+    return db.query(Calculation).filter(
+        Calculation.user_id == current_user.id
+    ).all()
 
 
 @router.get("/{calculation_id}", response_model=CalculationRead)
-def get_calculation(calculation_id: int, db: Session = Depends(get_db)):
+def get_calculation(
+    calculation_id: int,
+    db: Session = Depends(get_db),
+    current_user: UserResponse = Depends(get_current_active_user)
+):
     calculation = db.query(Calculation).filter(
-        Calculation.id == calculation_id
+        Calculation.id == calculation_id,
+        Calculation.user_id == current_user.id
     ).first()
 
     if calculation is None:
@@ -36,10 +48,15 @@ def get_calculation(calculation_id: int, db: Session = Depends(get_db)):
     return calculation
 
 
-@router.post("/", response_model=CalculationRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=CalculationRead,
+    status_code=status.HTTP_201_CREATED
+)
 def create_calculation(
     calculation_data: CalculationCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: UserResponse = Depends(get_current_active_user)
 ):
     result = calculate(
         calculation_data.a,
@@ -52,7 +69,7 @@ def create_calculation(
         b=calculation_data.b,
         type=calculation_data.type,
         result=result,
-        user_id=None
+        user_id=current_user.id
     )
 
     db.add(calculation)
@@ -66,10 +83,12 @@ def create_calculation(
 def update_calculation(
     calculation_id: int,
     calculation_data: CalculationUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: UserResponse = Depends(get_current_active_user)
 ):
     calculation = db.query(Calculation).filter(
-        Calculation.id == calculation_id
+        Calculation.id == calculation_id,
+        Calculation.user_id == current_user.id
     ).first()
 
     if calculation is None:
@@ -101,13 +120,18 @@ def update_calculation(
     return calculation
 
 
-@router.delete("/{calculation_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{calculation_id}",
+    status_code=status.HTTP_204_NO_CONTENT
+)
 def delete_calculation(
     calculation_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: UserResponse = Depends(get_current_active_user)
 ):
     calculation = db.query(Calculation).filter(
-        Calculation.id == calculation_id
+        Calculation.id == calculation_id,
+        Calculation.user_id == current_user.id
     ).first()
 
     if calculation is None:
