@@ -39,35 +39,24 @@ pip install -r requirements.txt
 
 4. Configure the database
 
-Make sure your PostgreSQL database is running and the DATABASE_URL environment variable is configured correctly.
+The application uses PostgreSQL through SQLAlchemy. Configure the database connection using the DATABASE_URL environment variable or the default database configuration in app/config.py.
 
-Example database connection string:
+Make sure PostgreSQL is running and the appropriate database has been created before starting the application.
 
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/fastapi_db
+5. Running the application
+Start the FastAPI application with:
+uvicorn main:app --reload
 
-Update the connection string to match your local PostgreSQL configuration.
+The application will be available at:
+- Swagger UI: http://localhost:8000/docs
 
-5. Run the tests
+
+
+6. Run the tests
 
 Run the complete test suite:
 
 pytest
-
-To run individual test categories:
-
-Unit tests:
-
-pytest -vv --tb=short tests/unit/
-
-Integration tests:
-
-pytest -vv --tb=short tests/integration/
-
-End-to-end tests:
-
-pytest -vv -s --tb=short tests/e2e/
-
-Integration and end-to-end tests require the appropriate database and application dependencies to be running.
 
 ### Docker Hub
 
@@ -78,6 +67,5 @@ The Docker image is automatically built and deployed to Docker Hub through the G
 https://hub.docker.com/r/desroca/601_module9
 
 Pull the latest image using:
-
 docker pull desroca/601_module9:latest
 
