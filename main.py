@@ -15,11 +15,26 @@ import logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI()
+app = FastAPI(
+    openapi_tags=[
+        {
+            "name": "Health",
+            "description": "Health check endpoint"
+        },
+        {
+            "name": "Users",
+            "description": "User registration and authentication"
+        },
+        {
+            "name": "Calculations",
+            "description": "Calculator operations and calculation history"
+        }
+    ]
+)
 app.include_router(users_router)
 app.include_router(calculations_router)
 
-@app.get("/health")
+@app.get("/health", tags=["Health"])
 async def health_check():
     return {"status": "healthy"}
 
@@ -64,7 +79,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         content={"error": error_messages},
     )
 
-@app.get("/")
+@app.get("/", include_in_schema=False)
 async def read_root(request: Request):
     """
     Serve the index.html template.
@@ -75,7 +90,7 @@ async def read_root(request: Request):
         context={"request": request}
     )
 
-@app.post("/add", response_model=OperationResponse, responses={400: {"model": ErrorResponse}})
+@app.post("/add", response_model=OperationResponse, responses={400: {"model": ErrorResponse}}, include_in_schema=False)
 async def add_route(operation: OperationRequest):
     """
     Add two numbers.
@@ -87,7 +102,7 @@ async def add_route(operation: OperationRequest):
         logger.error(f"Add Operation Error: {str(e)}")
         raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/subtract", response_model=OperationResponse, responses={400: {"model": ErrorResponse}})
+@app.post("/subtract", response_model=OperationResponse, responses={400: {"model": ErrorResponse}}, include_in_schema=False)
 async def subtract_route(operation: OperationRequest):
     """
     Subtract two numbers.
@@ -99,7 +114,7 @@ async def subtract_route(operation: OperationRequest):
         logger.error(f"Subtract Operation Error: {str(e)}")
         raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/multiply", response_model=OperationResponse, responses={400: {"model": ErrorResponse}})
+@app.post("/multiply", response_model=OperationResponse, responses={400: {"model": ErrorResponse}}, include_in_schema=False)
 async def multiply_route(operation: OperationRequest):
     """
     Multiply two numbers.
@@ -111,7 +126,7 @@ async def multiply_route(operation: OperationRequest):
         logger.error(f"Multiply Operation Error: {str(e)}")
         raise HTTPException(status_code=400, detail=str(e))
 
-@app.post("/divide", response_model=OperationResponse, responses={400: {"model": ErrorResponse}})
+@app.post("/divide", response_model=OperationResponse, responses={400: {"model": ErrorResponse}}, include_in_schema=False)
 async def divide_route(operation: OperationRequest):
     """
     Divide two numbers.

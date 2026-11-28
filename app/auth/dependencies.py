@@ -1,4 +1,3 @@
-# app/auth/dependencies.py
 from uuid import UUID
 
 from fastapi import Depends, HTTPException, status
@@ -9,7 +8,7 @@ from app.database import get_db
 from app.models.user import User
 from app.schemas.user import UserResponse
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/users/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/users/token")
 
 
 def get_current_user(
