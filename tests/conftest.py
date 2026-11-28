@@ -9,12 +9,14 @@ from contextlib import contextmanager
 import pytest
 import requests
 from faker import Faker
+from fastapi.testclient import TestClient
+from main import app
 from playwright.sync_api import sync_playwright, Browser, Page
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 
-from app.database import Base, get_engine, get_sessionmaker
+from app.database import Base, get_engine, get_sessionmaker, get_db
 from app.models.user import User
 from app.config import settings
 from app.database_init import init_db, drop_db
@@ -280,6 +282,21 @@ def page(browser_context: Browser):
         logger.info("Closing browser page and context.")
         page.close()
         context.close()
+
+@pytest.fixture
+def client(db_session):
+    def override_get_db():
+        try:
+            yield db_session
+        finally:
+            pass
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    with TestClient(app) as test_client:
+        yield test_client
+
+    app.dependency_overrides.clear()
 
 # ======================================================================================
 # Pytest Command-Line Options and Test Collection
